@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rambler Floating Widget — Website Embed Demo</title>
+  <link rel="stylesheet" href="/design-system/tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas); color: var(--ink-primary);
+      font-family: var(--font-sans); padding: 36px 20px 120px;
+      max-width: 760px; margin: 0 auto; line-height: 1.6;
+    }
+    h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 8px; }
+    p { color: var(--ink-secondary); font-size: 14px; margin-bottom: 24px; }
+    label { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-secondary); margin: 18px 0 8px; }
+    input, textarea, .ce {
+      width: 100%; padding: 12px 14px; border-radius: var(--r-md);
+      border: 1px solid var(--border-default); background: var(--bg-surface);
+      color: var(--ink-primary); font-family: var(--font-sans); font-size: 15px; outline: none;
+    }
+    input:focus, textarea:focus, .ce:focus { border-color: var(--accent-listen); }
+    .ce { min-height: 96px; }
+  </style>
+</head>
+<body>
+  <h1>Public Website Embed Demo (Desktop + Android Mobile)</h1>
+  <p>Tap any field below, then tap the floating Rambler pill at the bottom (or press <strong>Alt+R</strong>). On Android, the pill glides above the keyboard and survives rotation &amp; tab switches.</p>
+
+  <label for="f1">Standard Input Field</label>
+  <input id="f1" type="text" placeholder="Tap here and dictate a title or prompt..." />
+
+  <label for="f2">Multi-line Textarea (Long Ramble + Pause/Resume)</label>
+  <textarea id="f2" rows="5" placeholder="Tap here, start dictating, pause mid-thought, switch tabs, resume, and finish..."></textarea>
+
+  <label>Rich ContentEditable Editor</label>
+  <div class="ce" contenteditable="true" aria-label="Rich editor"></div>
+
+  <!-- 1-Line Drop-In Widget Embed -->
+  <script type="module" src="/sdk/rambler-widget.js" data-lang="en-IN"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rambler S3Bidi — Background Dictation Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/design-system/tokens.css" />
+  <link rel="stylesheet" href="/web/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-title">Rambler</span>
+      <span class="brand-sep">/</span>
+      <span class="brand-sub">S3Bidi Background Protocol</span>
+    </div>
+    <div class="topbar-controls">
+      <div class="status-pill" id="connPill" data-state="offline">
+        <span class="dot"></span>
+        <span id="connLabel">Connecting relay</span>
+      </div>
+      <select id="langSelect" class="select-input" aria-label="Primary language">
+        <option value="en-US">en-US · English (US)</option>
+        <option value="en-IN" selected>en-IN · English (India)</option>
+        <option value="bn-IN">bn-IN · Bengali</option>
+        <option value="hi-IN">hi-IN · Hindi</option>
+      </select>
+      <button class="icon-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle light or dark theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Live Dictation Stage & Editorial Transcript -->
+    <section class="panel stage-panel">
+      <div class="panel-head">
+        <span class="panel-label">Dictation Stage</span>
+        <div class="guard-strip" aria-label="Background resilience layers">
+          <span class="guard-chip" id="gWorklet">AudioWorklet</span>
+          <span class="guard-chip" id="gWorker">Worker WS</span>
+          <span class="guard-chip" id="gWakeLock">WakeLock</span>
+          <span class="guard-chip" id="gMediaSession">MediaSession</span>
+        </div>
+      </div>
+
+      <div class="orb-stage">
+        <button class="orb-trigger" id="orbTrigger" aria-label="Start or pause dictation">
+          <canvas id="ramblerWaveCanvas" class="orb-canvas" width="280" height="280"></canvas>
+          <span class="orb-ring"></span>
+          <span class="orb-icon" id="orbIcon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" x2="12" y1="19" y2="22"></line>
+            </svg>
+          </span>
+        </button>
+
+        <div class="stage-meta">
+          <div class="state-title" id="stateTitle">Standby</div>
+          <div class="state-sub" id="stateSub">Press Space or tap orb to stream 224-byte Ogg/Opus frames to S3Bidi</div>
+        </div>
+
+        <div class="transport-bar">
+          <button class="btn btn-primary" id="btnStart">Start</button>
+          <button class="btn" id="btnPause" disabled>Pause</button>
+          <button class="btn" id="btnStop" disabled>Finish</button>
+          <button class="btn btn-ghost" id="btnDiscard" disabled>Discard</button>
+        </div>
+      </div>
+
+      <div class="transcript-box">
+        <div class="transcript-head">
+          <span class="panel-label">Stitched Transcript</span>
+          <div class="transcript-actions">
+            <span class="word-count" id="wordCount">0 words · 0 segments</span>
+            <button class="btn-xs" id="btnCopy">Copy</button>
+            <button class="btn-xs" id="btnArtemis">Send to PC</button>
+          </div>
+        </div>
+        <div class="transcript-body" id="transcriptBody" contenteditable="true" spellcheck="true" data-placeholder="Dictated text appears here in real time. Pausing commits the current segment cleanly so you can switch tabs or pause indefinitely without losing context."></div>
+        <div class="segment-rail" id="segmentRail"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Protocol Telemetry, Dictionary & Website Embed SDK -->
+    <aside class="inspector-col">
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-label">S3Bidi Wire Telemetry</span>
+          <span class="mono-tag">HTTP/2 · gRPC</span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric">
+            <span class="metric-k">Handshake</span>
+            <span class="metric-v" id="mHandshake">-- ms</span>
+          </div>
+          <div class="metric">
+            <span class="metric-k">S3 Frames</span>
+            <span class="metric-v" id="mFrames">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric-k">Ogg Payload</span>
+            <span class="metric-v" id="mBytes">0 B</span>
+          </div>
+          <div class="metric">
+            <span class="metric-k">Voice SNR</span>
+            <span class="metric-v" id="mSnr">0.00</span>
+          </div>
+        </div>
+        <div class="wire-log" id="wireLog" aria-live="polite"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-label">Custom Dictionary</span>
+          <span class="mono-tag">Post-Process</span>
+        </div>
+        <textarea id="dictInput" class="code-area" rows="3" spellcheck="false">dual plane => DualPlane
+whisperine => Whisperian
+renamer => Rambler</textarea>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-label">Embed In Any Website</span>
+          <button class="btn-xs" id="btnCopySdk">Copy SDK</button>
+        </div>
+        <pre class="code-block" id="sdkSnippet"><code>import { RamblerClient } from 'http://127.0.0.1:18805/sdk/rambler-sdk.js';
+
+const rambler = new RamblerClient({
+  wsUrl: 'ws://127.0.0.1:18805/ws/rambler',
+  language: 'en-IN',
+});
+rambler.addEventListener('segment', (e) =&gt; console.log(e.detail.fullText));
+await rambler.start(); // Survives tab switch, pause &amp; background</code></pre>
+      </section>
+    </aside>
+  </main>
+
+  <script type="module" src="/web/app.js"></script>
+</body>
+</html>
